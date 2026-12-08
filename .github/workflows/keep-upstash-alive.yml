@@ -13,8 +13,6 @@ jobs:
         run: |
           echo "URL length: ${#UPSTASH_URL}"
           echo "Token length: ${#UPSTASH_TOKEN}"
-          echo "URL first 8 chars: ${UPSTASH_URL:0:8}"
-          echo "URL last 8 chars: ${UPSTASH_URL: -8}"
         env:
           UPSTASH_URL: ${{ secrets.UPSTASH_URL }}
           UPSTASH_TOKEN: ${{ secrets.UPSTASH_TOKEN }}
