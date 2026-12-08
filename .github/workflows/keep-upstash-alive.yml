@@ -2,9 +2,8 @@ name: Keep Upstash Alive
 
 on:
   schedule:
-    # Runs every 5 days at 03:17 UTC (random-ish time)
-    - cron: '17 3 */5 * *'
-  workflow_dispatch: # allows manual run from GitHub UI
+    - cron: '17 3 */5 * *'   # every 5 days
+  workflow_dispatch:         # allows manual run
 
 jobs:
   keepalive:
@@ -16,11 +15,10 @@ jobs:
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
         run: |
           if [ -z "$UPSTASH_REDIS_REST_URL" ] || [ -z "$UPSTASH_REDIS_REST_TOKEN" ]; then
-            echo "Missing secrets. Please add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN"
+            echo "Missing secrets"
             exit 1
           fi
 
-          # Real write command (SET with 30-day expiry)
           RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
             "$UPSTASH_REDIS_REST_URL/set/upstash:keepalive/$(date +%s)/EX/2592000" \
             -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN")
