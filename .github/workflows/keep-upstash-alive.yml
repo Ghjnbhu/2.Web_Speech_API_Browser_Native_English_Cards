@@ -13,4 +13,4 @@ jobs:
         run: |
           curl -s -f \
             -H "Authorization: Bearer ${{ secrets.gQAAAAAAA50_AAIgcDI0NzQ2ZTJmYTEyODY0NTc4YjM5MWEwMmMzNWYxZDE3ZQ }}" \
-            "${{ secrets.humane-mustang-236863.upstash.io }}/ping"
+            "https://humane-mustang-236863.upstash.io/ping"
