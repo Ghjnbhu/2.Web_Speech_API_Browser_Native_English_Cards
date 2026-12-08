@@ -1,26 +1,39 @@
-name: Ping Upstash Redis
+name: Keep Upstash Alive
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  schedule:
+    # Runs every 5 days at 03:17 UTC (random-ish time)
+    - cron: '17 3 */5 * *'
+  workflow_dispatch: # allows manual run from GitHub UI
 
 jobs:
-  ping-redis:
+  keepalive:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify secrets are populated
-        run: |
-          echo "URL length: ${#UPSTASH_URL}"
-          echo "Token length: ${#UPSTASH_TOKEN}"
+      - name: Send keep-alive to Upstash
         env:
-          UPSTASH_URL: ${{ secrets.UPSTASH_URL }}
-          UPSTASH_TOKEN: ${{ secrets.UPSTASH_TOKEN }}
-
-      - name: Ping Upstash Redis (diagnostic)
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
         run: |
-          curl -s -i -w "\n>>> HTTP status: %{http_code}\n" \
-            -H "Authorization: Bearer ${{ secrets.UPSTASH_TOKEN }}" \
-            "${{ secrets.UPSTASH_URL }}/ping"
+          if [ -z "$UPSTASH_REDIS_REST_URL" ] || [ -z "$UPSTASH_REDIS_REST_TOKEN" ]; then
+            echo "Missing secrets. Please add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN"
+            exit 1
+          fi
 
+          # Real write command (SET with 30-day expiry)
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+            "$UPSTASH_REDIS_REST_URL/set/upstash:keepalive/$(date +%s)/EX/2592000" \
+            -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN")
 
+          BODY=$(echo "$RESPONSE" | head -n -1)
+          CODE=$(echo "$RESPONSE" | tail -n 1)
+
+          echo "HTTP $CODE"
+          echo "$BODY"
+
+          if [ "$CODE" != "200" ]; then
+            echo "Keep-alive failed"
+            exit 1
+          fi
+
+          echo "Upstash keep-alive successful"

@@ -5,6 +5,25 @@
   "contents": [
     {
       "type": "directory",
+      "name": ".github",
+      "path": ".github",
+      "contents": [
+        {
+          "type": "directory",
+          "name": "workflows",
+          "path": ".github/workflows",
+          "contents": [
+            {
+              "type": "file",
+              "name": "keep-upstash-alive.yml",
+              "path": ".github/workflows/keep-upstash-alive.yml"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "directory",
       "name": "api",
       "path": "api",
       "contents": [
@@ -34,6 +53,11 @@
               "type": "file",
               "name": "Alphabet_Vowels.json",
               "path": "public/lessons/Alphabet_Vowels.json"
+            },
+            {
+              "type": "file",
+              "name": "Digits_0-10.json",
+              "path": "public/lessons/Digits_0-10.json"
             },
             {
               "type": "file",
@@ -152,11 +176,6 @@
           "contents": [
             {
               "type": "file",
-              "name": "hero.png",
-              "path": "src/assets/hero.png"
-            },
-            {
-              "type": "file",
               "name": "qr.png",
               "path": "src/assets/qr.png"
             },
@@ -164,11 +183,6 @@
               "type": "file",
               "name": "qr.svg",
               "path": "src/assets/qr.svg"
-            },
-            {
-              "type": "file",
-              "name": "react.svg",
-              "path": "src/assets/react.svg"
             },
             {
               "type": "file",
@@ -203,6 +217,16 @@
           "path": "src/rafStats.js"
         }
       ]
+    },
+    {
+      "type": "file",
+      "name": ".gitignore",
+      "path": ".gitignore"
+    },
+    {
+      "type": "file",
+      "name": "add_comments.py",
+      "path": "add_comments.py"
     },
     {
       "type": "file",
@@ -253,6 +277,11 @@
       "type": "file",
       "name": "tree.json",
       "path": "tree.json"
+    },
+    {
+      "type": "file",
+      "name": "tree_to_json.py",
+      "path": "tree_to_json.py"
     },
     {
       "type": "file",
