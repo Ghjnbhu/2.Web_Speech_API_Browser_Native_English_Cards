@@ -1,0 +1,12 @@
+name: Ping Upstash
+on: [push, workflow_dispatch]   # or your desired trigger
+
+jobs:
+  ping-redis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Upstash Redis
+        run: |
+          curl -s -X POST ${{ secrets.humane-mustang-236863.upstash.io }} \
+            -H "Authorization: Bearer ${{secrets.gQAAAAAAA50_AAIgcDI0NzQ2ZTJmYTEyODY0NTc4YjM5MWEwMmMzNWYxZDE3ZQ}}" \
+            -d '["PING"]'
