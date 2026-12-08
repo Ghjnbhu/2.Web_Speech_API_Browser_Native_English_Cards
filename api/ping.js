@@ -1,9 +1,22 @@
-// api/ping.js (Vercel Serverless Function)
 import { Redis } from '@upstash/redis';
 
 export default async function handler(req, res) {
-  // process.env reads the server-side environment variable, not exposed to the browser
-  const redis = Redis.fromEnv(); 
-  const result = await redis.ping();
-  res.status(200).json({ result });
+  try {
+    const url = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+    if (!url || !token) {
+      return res.status(500).json({
+        error: 'Missing env vars',
+        url: url ? 'set' : 'missing',
+        token: token ? 'set' : 'missing',
+      });
+    }
+
+    const redis = new Redis({ url, token });
+    const result = await redis.ping();
+    res.status(200).json({ result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 }
