@@ -9,10 +9,18 @@ jobs:
   ping-redis:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify secrets are populated
+        run: |
+          echo "URL length: ${#UPSTASH_URL}"
+          echo "Token length: ${#UPSTASH_TOKEN}"
+          echo "URL first 8 chars: ${UPSTASH_URL:0:8}"
+          echo "URL last 8 chars: ${UPSTASH_URL: -8}"
+        env:
+          UPSTASH_URL: ${{ secrets.UPSTASH_URL }}
+          UPSTASH_TOKEN: ${{ secrets.UPSTASH_TOKEN }}
+
       - name: Ping Upstash Redis (diagnostic)
         run: |
           curl -s -i -w "\n>>> HTTP status: %{http_code}\n" \
-            -H "Authorization: Bearer ${{ secrets.gQAAAAAAA50_AAIgcDI0NzQ2ZTJmYTEyODY0NTc4YjM5MWEwMmMzNWYxZDE3ZQ }}" \
-            "https://humane-mustang-236863.upstash.io/ping"
-
-
+            -H "Authorization: Bearer ${{ secrets.UPSTASH_TOKEN }}" \
+            "${{ secrets.UPSTASH_URL }}/ping"
