@@ -9,19 +9,40 @@ jobs:
   ping-redis:
     runs-on: ubuntu-latest
     steps:
-      - name: Debug Secret Length
+      - name: Validate Secret Presence
         env:
           TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
         run: |
-          echo "Token length: ${#TOKEN}"
-          echo "URL length: ${#URL}"
+          if [ -z "$TOKEN" ]; then
+            echo "❌ ERROR: UPSTASH_REDIS_REST_TOKEN is EMPTY."
+            exit 1
+          fi
+          if [ -z "$URL" ]; then
+            echo "❌ ERROR: UPSTASH_REDIS_REST_URL is EMPTY."
+            exit 1
+          fi
+          echo "✅ Token length: ${#TOKEN}"
+          echo "✅ URL length: ${#URL}"
+          # Warn if trailing whitespace is detected (does not fail)
+          if [[ "$TOKEN" =~ [[:space:]]$ ]]; then
+            echo "⚠️ WARNING: Token has trailing whitespace!"
+          fi
 
       - name: Ping Upstash Redis
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
         run: |
-          curl -s -i -w "\n>>> HTTP status: %{http_code}\n" \
+          HTTP_CODE=$(curl -s -o /tmp/response.txt -w "%{http_code}" \
             -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN" \
-            "$UPSTASH_REDIS_REST_URL/ping"
+            "$UPSTASH_REDIS_REST_URL/ping")
+          echo "Response body:"
+          cat /tmp/response.txt
+          echo ""
+          echo ">>> HTTP status: $HTTP_CODE"
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "❌ Ping failed with status $HTTP_CODE"
+            exit 1
+          fi
+          echo "✅ Ping successful"
