@@ -2,12 +2,21 @@ name: Keep Upstash Alive
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # Example: daily
+    - cron: '0 0 * * *'      # daily at 00:00 UTC
+  workflow_dispatch:          # allows manual trigger from the Actions tab
 
 jobs:
   ping-redis:
     runs-on: ubuntu-latest
     steps:
+      - name: Debug Secret Length
+        env:
+          TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+        run: |
+          echo "Token length: ${#TOKEN}"
+          echo "URL length: ${#URL}"
+
       - name: Ping Upstash Redis
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
